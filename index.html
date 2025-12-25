@@ -1,0 +1,184 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Substance-Induced Psychosis & Nursing Management Quiz</title>
+<style>
+    body { font-family: Arial, sans-serif; background: #0d1b2a; color: #fff; text-align: center; }
+    .quiz-container { max-width: 600px; margin: auto; background: #1b263b; padding: 20px; border-radius: 10px; }
+    h1 { color: #e0e1dd; }
+    .progress-bar { width: 100%; background: #415a77; height: 20px; border-radius: 10px; margin-bottom: 15px; }
+    .progress { height: 100%; background: #e63946; width: 0%; border-radius: 10px; }
+    .question { font-size: 18px; margin-bottom: 15px; }
+    .options { list-style: none; padding: 0; }
+    .options li { background: #415a77; margin: 8px 0; padding: 10px; border-radius: 5px; cursor: pointer; }
+    .options li:hover { background: #778da9; }
+    #submit-btn, #next-btn, #show-answers-btn { margin-top: 20px; padding: 10px 20px; background: #e63946; color: #fff; border: none; border-radius: 5px; cursor: pointer; }
+    #submit-btn:hover, #next-btn:hover, #show-answers-btn:hover { background: #d62828; }
+    #feedback { font-size: 18px; margin-top: 10px; }
+    #result { font-size: 20px; margin-top: 20px; }
+    #answers-list { text-align: left; margin-top: 20px; background: #415a77; padding: 15px; border-radius: 10px; }
+    #answers-list h2 { color: #e0e1dd; }
+    #answers-list p { margin: 5px 0; }
+</style>
+</head>
+<body>
+<div class="quiz-container">
+    <h1>Substance-Induced Psychosis & Nursing Management Quiz</h1>
+    <div class="progress-bar"><div class="progress" id="progress"></div></div>
+    <div id="quiz">
+        <div class="question" id="question"></div>
+        <ul class="options" id="options"></ul>
+        <button id="submit-btn">Submit</button>
+        <button id="next-btn" style="display:none;">Next</button>
+        <div id="feedback"></div>
+    </div>
+    <div id="result"></div>
+    <button id="show-answers-btn" style="display:none;">Show Answers</button>
+    <div id="answers-list" style="display:none;"></div>
+</div>
+
+<script>
+// ✅ جميع الأسئلة مع الإجابة الصحيحة (قبل الترتيب)
+const quizData = [
+    { question: "1. Which of the following substances can induce a psychotic disorder?", options: ["PCP and Amphetamines", "LSD", "Alcohol (withdrawal symptoms)", "All of the above"], answer: 3 },
+    { question: "2. The term 'Dual Diagnosis' refers to a patient who has:", options: ["Two different physical illnesses", "Symptoms of both a thought disorder and a mood disorder", "A mental health disorder combined with a substance abuse history", "Two different types of hallucinations"], answer: 2 },
+    { question: "3. During the initial assessment of a patient with substance abuse history, the nurse must monitor for:", options: ["Financial stability", "Withdrawal symptoms", "Educational background", "Political beliefs"], answer: 1 },
+    { question: "4. Which disorder involves symptoms similar to Schizophrenia but is triggered by drugs like PCP or LSD?", options: ["Brief Psychotic Disorder", "Substance-Induced Psychotic Disorder", "Schizoaffective Disorder", "Delusional Disorder"], answer: 1 },
+    { question: "5. When a patient is admitted with acute drug-induced agitation, the nurse should assess for:", options: ["Risk of violence or self-harm", "Ability to meet basic needs", "History of present illness", "All of the above"], answer: 3 },
+    { question: "6. To rule out other medical causes for psychotic symptoms in a drug user, the nurse ensures the completion of:", options: ["IQ tests", "Diagnostic tests", "Personality tests", "Fitness tests"], answer: 1 },
+    { question: "7. A patient who denies having a problem with drugs despite medical evidence is using the defense mechanism of:", options: ["Regression", "Denial/Lack of insight", "Displacement", "Projection"], answer: 1 },
+    { question: "8. Which PRN medication is commonly used to target acute agitation and anxiety in substance-induced cases?", options: ["Anti-parkinsonian drugs", "Anti-anxiety agents", "Antibiotics", "Daily vitamins"], answer: 1 },
+    { question: "9. What is a major nursing priority for a patient experiencing substance-induced 'Command Hallucinations'?", options: ["Improving social skills", "Maintaining safety due to the potential for harm", "Helping the patient find a job", "Teaching them how to cook"], answer: 1 },
+    { question: "10. To manage an acutely psychotic and agitated patient, the nurse should first:", options: ["Increase the volume of the TV", "Decrease environmental stimuli", "Organize a large party", "Encourage a complex debate"], answer: 1 },
+    { question: "11. For a paranoid patient who fears their food is 'laced with drugs,' the nurse should:", options: ["Force the patient to eat", "Offer food in unopened containers", "Eat some of the food first", "Remove all food for 24 hours"], answer: 1 },
+    { question: "12. In Milieu therapy, the nursing staff should always appear:", options: ["Rushed and stressed", "Calm and matter-of-fact", "Emotionally over-reactive", "Indifferent"], answer: 1 },
+    { question: "13. If a drug-using patient is observed 'self-dialoguing,' the nurse assesses this as:", options: ["A sign of recovery", "A non-verbal indication of hallucinations", "Good communication skills", "Normal behavior"], answer: 1 },
+    { question: "14. Which coping technique teaches the patient to stop a hallucination by shifting focus?", options: ["Pacing", "Thought stopping", "Regression", "Withdrawal"], answer: 1 },
+    { question: "15. A patient with 'Sensory Perceptual Alteration' is most likely experiencing:", options: ["Poor hygiene", "Hallucinations", "Sleep disturbance", "Financial loss"], answer: 1 },
+    { question: "16. Why is it important to assess 'Fluid/Nutrition' in patients with substance-induced symptoms?", options: ["To check for excessive fluid intake and altered electrolytes", "To see if they like the water", "To measure their height", "To determine their favorite juice"], answer: 0 },
+    { question: "17. When using restraints for a violent patient, the nurse must always:", options: ["Do it alone", "Have enough staff available to complete it safely", "Keep the patient standing", "Turn off the lights"], answer: 1 },
+    { question: "18. A nurse should focus on the 'feelings' generated by a delusion rather than the:", options: ["Patient's age", "Content of the delusion", "Hospital name", "Medication dose"], answer: 1 },
+    { question: "19. If a patient claims a creature is moving in their body (Somatic Delusion), the nurse should:", options: ["Agree with them", "Assess for a real medical etiology/cause", "Laugh at the idea", "Tell them they are imagining it"], answer: 1 },
+    { question: "20. Monitoring television and movie selections for appropriateness is a part of:", options: ["Hygiene care", "Milieu Therapy", "Physical assessment", "Vital signs"], answer: 1 },
+    { question: "21. A patient who is 'socially isolated' may be encouraged to participate in:", options: ["Complex debates", "Simple, non-threatening activities", "Competitive sports", "Nothing at all"], answer: 1 },
+    { question: "22. When a patient violates a unit limit, the staff must:", options: ["Ignore it", "Follow through with the consequence", "Change the rule", "Get angry"], answer: 1 },
+    { question: "23. 'Reality Testing' involves teaching the patient to:", options: ["Believe the voices", "Distinguish reality from hallucinations", "Isolate more", "Stop talking to staff"], answer: 1 },
+    { question: "24. A drug-induced psychosis that lasts less than one month is called:", options: ["Schizophrenia", "Brief Psychotic Disorder", "Delusional Disorder", "Residual Schizophrenia"], answer: 1 },
+    { question: "25. 'Dual diagnosis' issues require the nurse to monitor for:", options: ["Drug withdrawal symptoms", "Mental health symptoms", "Medication side effects", "All of the above"], answer: 3 },
+    { question: "26. Which behavior requires the nurse to set limits in a non-threatening manner?", options: ["Sleeping", "Disruptive behaviors", "Reading", "Eating"], answer: 1 },
+    { question: "27. 'Anhedonia' in a recovering addict refers to:", options: ["Inability to speak", "Inability to experience pleasure", "Hearing voices", "Too much energy"], answer: 1 },
+    { question: "28. If a patient believes their thoughts are being 'removed' by drugs, it is:", options: ["Thought Broadcasting", "Thought Withdrawal", "Thought Insertion", "Magical Thinking"], answer: 1 },
+    { question: "29. Which medication history is important to assess in substance users?", options: ["What was helpful in the past", "Concerns with side effects", "Both A and B", "Neither A nor B"], answer: 2 },
+    { question: "30. To protect a patient's self-esteem, the nurse should avoid allowing them to:", options: ["Wear clean clothes", "Embarrass themselves", "Make simple decisions", "Participate in group"], answer: 1 },
+    { question: "31. Aftercare needs for substance-using psychotic patients often include:", options: ["Twenty-four hour hotlines", "Medication management", "Supportive housing", "All of the above"], answer: 3 },
+    { question: "32. A 'Psychotic Disorder Due to a General Medical Condition' is assessed to rule out:", options: ["Only drug use", "Only mental illness", "Physical illnesses causing psychosis", "Poor sleep"], answer: 2 },
+    { question: "33. 'Incoherent communication' is a common assessment finding in:", options: ["Healthy adults", "Disorganized psychosis", "High IQ individuals", "Quiet patients"], answer: 1 },
+    { question: "34. Providing 'unopened containers' for food is a management technique for:", options: ["Sleep", "Delusions/Suspiciousness", "Hygiene", "Exercise"], answer: 1 },
+    { question: "35. The primary objective of all nursing interventions in substance-induced psychosis is to:", options: ["Increase anxiety", "Ensure safety and orientation to reality", "Ignore the patient", "Make the patient leave"], answer: 1 }
+];
+
+let currentQuestion = 0;
+let score = 0;
+let selectedIndex = null;
+let shuffledOptions = [];
+let correctIndexAfterShuffle = null;
+
+const questionEl = document.getElementById("question");
+const optionsEl = document.getElementById("options");
+const submitBtn = document.getElementById("submit-btn");
+const nextBtn = document.getElementById("next-btn");
+const feedbackEl = document.getElementById("feedback");
+const resultEl = document.getElementById("result");
+const progressEl = document.getElementById("progress");
+const showAnswersBtn = document.getElementById("show-answers-btn");
+const answersListEl = document.getElementById("answers-list");
+
+// Shuffle function
+function shuffleArray(array) {
+    return array.map(value => ({ value, sort: Math.random() }))
+                .sort((a, b) => a.sort - b.sort)
+                .map(({ value }) => value);
+}
+
+function loadQuestion() {
+    const q = quizData[currentQuestion];
+    questionEl.textContent = q.question;
+    optionsEl.innerHTML = "";
+    feedbackEl.textContent = "";
+    selectedIndex = null;
+
+    // Shuffle options and find new correct index
+    const originalOptions = q.options.map((opt, i) => ({ text: opt, isCorrect: i === q.answer }));
+    const shuffled = shuffleArray(originalOptions);
+    shuffledOptions = shuffled.map(item => item.text);
+    correctIndexAfterShuffle = shuffled.findIndex(item => item.isCorrect);
+
+    shuffledOptions.forEach((opt, index) => {
+        const li = document.createElement("li");
+        li.textContent = opt;
+        li.onclick = () => {
+            selectedIndex = index;
+            document.querySelectorAll(".options li").forEach(li => li.style.background = "#415a77");
+            li.style.background = "#e63946";
+        };
+        optionsEl.appendChild(li);
+    });
+
+    updateProgress();
+}
+
+function updateProgress() {
+    const percent = ((currentQuestion) / quizData.length) * 100;
+    progressEl.style.width = percent + "%";
+}
+
+submitBtn.onclick = () => {
+    if (selectedIndex === null) {
+        feedbackEl.textContent = "Please select an answer!";
+        return;
+    }
+    if (selectedIndex === correctIndexAfterShuffle) {
+        score++;
+        feedbackEl.textContent = "✅ Correct!";
+        feedbackEl.style.color = "#4CAF50";
+    } else {
+        feedbackEl.textContent = `❌ Wrong! Correct answer: ${shuffledOptions[correctIndexAfterShuffle]}`;
+        feedbackEl.style.color = "#FF0000";
+    }
+    submitBtn.style.display = "none";
+    nextBtn.style.display = "inline-block";
+};
+
+nextBtn.onclick = () => {
+    currentQuestion++;
+    if (currentQuestion < quizData.length) {
+        loadQuestion();
+        submitBtn.style.display = "inline-block";
+        nextBtn.style.display = "none";
+    } else {
+        showResult();
+    }
+};
+
+function showResult() {
+    document.getElementById("quiz").style.display = "none";
+    resultEl.textContent = `Quiz Completed! Your Score: ${score}/${quizData.length}`;
+    showAnswersBtn.style.display = "inline-block";
+}
+
+showAnswersBtn.onclick = () => {
+    answersListEl.style.display = "block";
+    answersListEl.innerHTML = "<h2>Correct Answers:</h2>";
+    quizData.forEach((q, i) => {
+        answersListEl.innerHTML += `<p><strong>Q${i+1}:</strong> ${q.question}<br>✅ Correct Answer: ${q.options[q.answer]}</p>`;
+    });
+};
+
+loadQuestion();
+</script>
+</body>
+</html>
+ 
